@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Simple Car Race</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+body { margin: 0; background: #222; font-family: sans-serif; overflow: hidden; touch-action: none; }
+#gameCanvas { background: #555; display: block; margin: 0 auto; border-left: 5px dashed #fff; border-right: 5px dashed #fff; }
+#ui { position: absolute; top: 10px; left: 10px; color: white; font-size: 20px; font-weight: bold; }
+.controls { position: absolute; bottom: 20px; width: 100%; display: flex; justify-content: space-around; }
+.btn { width: 80px; height: 80px; background: rgba(255,255,255,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 30px; user-select: none; }
+</style>
+</head>
+<body>
+
+<div id="ui">Score: 0</div>
+<canvas id="gameCanvas"></canvas>
+
+<div class="controls">
+<div class="btn" id="leftBtn">◀</div>
+<div class="btn" id="rightBtn">▶</div>
+</div>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const scoreElement = document.getElementById("ui");
+
+canvas.width = window.innerWidth > 400 ? 400 : window.innerWidth;
+canvas.height = window.innerHeight;
+
+let score = 0;
+let gameActive = true;
+
+// Car settings
+const car = { x: canvas.width / 2 - 25, y: canvas.height - 120, w: 50, h: 80, color: "#00ff00" };
+const enemies = [];
+const enemySpeed = 5;
+
+function createEnemy() {
+const x = Math.random() * (canvas.width - 50);
+enemies.push({ x: x, y: -100, w: 50, h: 80, color: "red" });
+}
+
+function drawRect(obj) {
+ctx.fillStyle = obj.color;
+ctx.fillRect(obj.x, obj.y, obj.w, obj.h);
+// Draw "wheels"
+ctx.fillStyle = "black";
+ctx.fillRect(obj.x - 5, obj.y + 10, 10, 20);
+ctx.fillRect(obj.x + obj.w - 5, obj.y + 10, 10, 20);
+}
+
+function update() {
+if (!gameActive) return;
+
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+// Draw Player
+drawRect(car);
+
+// Handle Enemies
+if (Math.random() < 0.02) createEnemy();
+
+enemies.forEach((enemy, index) => {
+enemy.y += enemySpeed;
+drawRect(enemy);
+
+// Collision Check
+if (car.x < enemy.x + enemy.w && car.x + car.w > enemy.x &&
+car.y < enemy.y + enemy.h && car.y + car.h > enemy.y) {
+gameActive = false;
+alert("Game Over! Score: " + score);
+location.reload();
+}
+
+// Remove old enemies & increase score
+if (enemy.y > canvas.height) {
+enemies.splice(index, 1);
+score++;
+scoreElement.innerHTML = "Score: " + score;
+}
+});
+
+requestAnimationFrame(update);
+}
+
+// Touch Controls
+document.getElementById("leftBtn").ontouchstart = () => { if(car.x > 0) car.x -= 30; };
+document.getElementById("rightBtn").ontouchstart = () => { if(car.x < canvas.width - car.w) car.x += 30; };
+
+// Keyboard for testing
+window.addEventListener("keydown", (e) => {
+if (e.key === "ArrowLeft" && car.x > 0) car.x -= 20;
+if (e.key === "ArrowRight" && car.x < canvas.width - car.w) car.x += 20;
+});
+
+update();
+</script>
+</body>
+</html>
